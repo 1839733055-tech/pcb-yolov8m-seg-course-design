@@ -1,0 +1,9 @@
+path: D:/cadreasoner_package/cadreasoner_package/CADReasoner/pcb_defect_experiment_local/dataset_yolo
+train: images/train
+val: images/valid
+test: images/test
+names:
+  0: dry_joint
+  1: incorrect_installation
+  2: pcb_damage
+  3: short_circuit

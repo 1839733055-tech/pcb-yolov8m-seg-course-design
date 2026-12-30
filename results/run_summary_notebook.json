@@ -1,0 +1,49 @@
+{
+  "model": "D:\\cadreasoner_package\\cadreasoner_package\\CADReasoner\\third_party\\pcb_open_source\\yolov8m-pcb-defect-segmentation\\best.pt",
+  "sample_image": "D:\\cadreasoner_package\\cadreasoner_package\\CADReasoner\\pcb_defect_experiment_local\\dataset_yolo\\images\\test\\test_000000.jpg",
+  "test_images": 36,
+  "prediction_instances": 84,
+  "metric_row": {
+    "box_precision": 0.8262129031289188,
+    "box_recall": 0.3002914611893479,
+    "box_map50": 0.3284442083410602,
+    "box_map5095": 0.25708805445059835,
+    "mask_precision": 0.8262129031289188,
+    "mask_recall": 0.3002914611893479,
+    "mask_map50": 0.3298342276722367,
+    "mask_map5095": 0.2384067385579504
+  },
+  "threshold_rows": [
+    {
+      "parameter": "confidence",
+      "value": 0.15,
+      "detection_count": 3
+    },
+    {
+      "parameter": "confidence",
+      "value": 0.35,
+      "detection_count": 3
+    },
+    {
+      "parameter": "confidence",
+      "value": 0.6,
+      "detection_count": 3
+    },
+    {
+      "parameter": "nms_iou",
+      "value": 0.3,
+      "detection_count": 3
+    },
+    {
+      "parameter": "nms_iou",
+      "value": 0.5,
+      "detection_count": 3
+    },
+    {
+      "parameter": "nms_iou",
+      "value": 0.7,
+      "detection_count": 4
+    }
+  ],
+  "output_root": "D:\\cadreasoner_package\\cadreasoner_package\\CADReasoner\\pcb_defect_experiment_local"
+}

@@ -1,0 +1,7 @@
+﻿parameter,value,detection_count
+confidence,0.15,3
+confidence,0.35,3
+confidence,0.6,3
+nms_iou,0.3,3
+nms_iou,0.5,3
+nms_iou,0.7,4
