@@ -22,17 +22,19 @@
 ├── notebooks/
 │   └── 案例8.ipynb                 # 已清除大体积输出的干净代码版（22 个单元格）
 ├── scripts/
-│   └── summarize_metrics.py        # 自编指标汇总脚本（纯标准库）
+│   ├── summarize_metrics.py        # 自编指标汇总脚本（纯标准库）
+│   └── threshold_sweep.py          # 自编全测试集阈值扫描与基线对比脚本
 ├── config/
 │   └── data.yaml                   # 数据集路径与 4 类缺陷名称配置
 ├── results/
 │   ├── official_metrics.csv        # 官方 Box/Mask 指标
-│   ├── threshold_comparison.csv    # 置信度与 NMS IoU 阈值对照
+│   ├── threshold_comparison.csv    # 单张样例置信度与 NMS IoU 阈值对照
+│   ├── threshold_sweep_full.csv    # 全 36 张测试集阈值扫描（20 组，含 P/R/F1）
 │   ├── error_summary.csv           # 逐图 GT/Pred/匹配/FP/FN 与平均 IoU
 │   ├── batch_predictions.csv       # 批量预测明细（含类别与置信度）
 │   ├── run_summary.json            # 运行摘要
 │   └── run_summary_notebook.json   # Notebook 输出摘要
-└── screenshots/                    # 13 张本机实机截图（环境界面 + 结果可视化）
+└── screenshots/                    # 14 张本机实机截图（环境界面 + 结果可视化）
 ```
 
 **不包含**：课程部署包（约 32 GB）、`best.pt` 预训练权重、原始图像与标注数据集。这些文件由课程统一分发，请按 `config/data.yaml` 与 Notebook 第 2 个代码单元 `PORTABLE_PATH_SETUP` 中的路径指向本机部署目录，避免把大文件提交到 Git。
@@ -51,6 +53,14 @@
    python scripts/summarize_metrics.py --dir results
    ```
    或在仓库根目录直接运行 `python scripts/summarize_metrics.py` 输出 Markdown 指标表。
+5. （可选）全测试集阈值扫描与基线对比，输出 `results/threshold_sweep_full.csv` 与实例数-阈值曲线：
+   ```bash
+   D://cadreasoner_env_v2//python.exe scripts/threshold_sweep.py \
+     --project-root D:/cadreasoner_package/cadreasoner_package \
+     --weights D:/cadreasoner_package/cadreasoner_package/CADReasoner/third_party/pcb_open_source/yolov8m-pcb-defect-segmentation/best.pt \
+     --out-csv results/threshold_sweep_full.csv \
+     --out-png screenshots/案例8_任务7_全测试集阈值扫描.png
+   ```
 
 ## 4. 实测结果
 
@@ -63,6 +73,7 @@
 
 - 成功匹配 42 个实例，平均 Box IoU 0.8645、平均 Mask IoU 0.8477；误检 FP = 42，漏检 FN = 37。
 - 阈值对照（单张样例）：`conf` 0.15/0.35/0.60 → 3/3/3 个；`nms_iou` 0.30/0.50/0.70 → 3/3/4 个。
+- 全测试集阈值扫描（36 张）：基线 `conf=0.25, iou=0.50` 得 84 个预测、P=0.5000、R=0.5316、F1=0.5153（与表 4 一致）；`conf` 0.10→0.80 时实例数 143→23、FP 97→4、FN 33→60，`conf=0.40` 达最优 F1=0.5821；`nms_iou` 0.10→0.90 时实例数 81→152、FP 39→110、TP/FN 不变。
 - 预测类别分布：安装错误 54、干焊 17、短路 13；平均置信度 0.5894（`pcb_damage` 类本轮无预测）。
 
 ## 5. 截图索引
@@ -72,7 +83,8 @@
 - `案例8_环境_JupyterLab启动.png`、`案例8_环境_内核确认.png`：环境搭建与内核确认（报告图 2、图 3）
 - `案例8_任务3_人工标注可视化.png`：测试样本与人工分割轮廓（报告图 4）
 - `案例8_任务5_单张实例分割预测.png`、`案例8_任务5_单张预测保存图.png`：单张推理结果（报告图 5）
-- `案例8_任务7_置信度阈值对比.png`、`案例8_任务7_NMS_IOU阈值对比.png`：后处理参数对照（报告图 6、图 7）
+- `案例8_任务7_置信度阈值对比.png`、`案例8_任务7_NMS_IOU阈值对比.png`：单张样例后处理参数对照（报告图 6、图 7）
+- `案例8_任务7_全测试集阈值扫描.png`：全 36 张实例数随阈值变化曲线（报告图 12）
 - `案例8_任务8_Box_PR曲线.png`、`案例8_任务8_Mask_PR曲线.png`、`案例8_任务8_混淆矩阵.png`：官方评价图（报告图 8、图 9、图 10）
 - `案例8_任务8_验证集预测样例.jpg`、`案例8_任务8_验证集标注样例.jpg`：官方评价附带的验证集样例（备用）
 - `案例8_任务9_错误样本Top3.png`：错误最多的三个样本（报告图 11）
