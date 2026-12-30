@@ -1,0 +1,2 @@
+﻿model,params,layers,box_precision,box_recall,box_map50,box_map5095,mask_precision,mask_recall,mask_map50,mask_map5095
+YOLOv8n-seg (COCO-pretrained backbone + 30 epochs on train split),3264396,23,0.7088,0.3064,0.3355,0.2688,0.7088,0.3064,0.3256,0.2327

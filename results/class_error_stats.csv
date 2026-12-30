@@ -1,0 +1,5 @@
+﻿class_id,defect_type,gt,pred,tp,fp,fn,precision,recall,f1
+0,dry_joint,18,17,6,11,12,0.3529,0.3333,0.3429
+1,incorrect_installation,42,54,33,21,9,0.6111,0.7857,0.6875
+2,pcb_damage,5,0,0,0,5,0.0,0.0,0.0
+3,short_circuit,14,13,3,10,11,0.2308,0.2143,0.2222

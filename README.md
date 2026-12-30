@@ -2,7 +2,7 @@
 
 《机器学习与深度学习》课程设计复现代码。本项目基于课程实验操作手册 v3「案例 8：PCB 自动缺陷检测」进行自主复现，加载预训练 `yolov8m-pcb-defect-segmentation` 权重完成 COCO→YOLO 分割格式转换、单张与批量推理、置信度/NMS IoU 阈值对照、官方 Box/Mask 指标评价及误检漏检归因分析。
 
-> 说明：本实验按教学要求**只加载预训练权重做推理与评价，不重新训练**，因此不含训练损失曲线；课程设计报告第四节记录的是实际推理与评价参数。
+> 说明：案例 8 基础层按教学要求**只加载预训练权重 `best.pt` 做推理与评价，不重新训练主模型**，因此主模型不含训练损失曲线；课程设计报告第四节记录的是实际推理与评价参数。仓库另附一条补充的 `YOLOv8n-seg` **真实模型基线对照实验**（`scripts/train_baseline.py`），仅在同一训练集上训练 30 轮用于模型规模对比，不改变基础层设定。
 
 ## 1. 运行环境
 
@@ -23,7 +23,9 @@
 │   └── 案例8.ipynb                 # 已清除大体积输出的干净代码版（22 个单元格）
 ├── scripts/
 │   ├── summarize_metrics.py        # 自编指标汇总脚本（纯标准库）
-│   └── threshold_sweep.py          # 自编全测试集阈值扫描与基线对比脚本
+│   ├── threshold_sweep.py          # 自编全测试集阈值扫描与默认参数基线对比脚本
+│   ├── class_error_stats.py        # 自编分类别 GT/TP/FP/FN 统计脚本
+│   └── train_baseline.py           # 自编 YOLOv8n-seg 真实模型基线训练与评测脚本
 ├── config/
 │   └── data.yaml                   # 数据集路径与 4 类缺陷名称配置
 ├── results/
@@ -32,6 +34,9 @@
 │   ├── threshold_sweep_full.csv    # 全 36 张测试集阈值扫描（20 组，含 P/R/F1）
 │   ├── error_summary.csv           # 逐图 GT/Pred/匹配/FP/FN 与平均 IoU
 │   ├── batch_predictions.csv       # 批量预测明细（含类别与置信度）
+│   ├── class_error_stats.csv       # 主模型分类别 GT/TP/FP/FN 与 P/R/F1
+│   ├── baseline_metrics.csv        # YOLOv8n-seg 基线官方指标
+│   ├── baseline_class_stats.csv    # YOLOv8n-seg 基线分类别 GT/TP/FP/FN
 │   ├── run_summary.json            # 运行摘要
 │   └── run_summary_notebook.json   # Notebook 输出摘要
 └── screenshots/                    # 14 张本机实机截图（环境界面 + 结果可视化）
@@ -61,6 +66,19 @@
      --out-csv results/threshold_sweep_full.csv \
      --out-png screenshots/案例8_任务7_全测试集阈值扫描.png
    ```
+6. 分类别 GT/TP/FP/FN 统计（生成 `results/class_error_stats.csv`）：
+   ```bash
+   D:/cadreasoner_env_v2/python.exe scripts/class_error_stats.py \
+     --project-root D:/cadreasoner_package/cadreasoner_package \
+     --pred-csv results/batch_predictions.csv \
+     --out-csv results/class_error_stats.csv
+   ```
+7. （可选）YOLOv8n-seg 真实模型基线训练与评测（生成 `results/baseline_metrics.csv` 与 `results/baseline_class_stats.csv`，约 8 分钟）：
+   ```bash
+   D:/cadreasoner_env_v2/python.exe scripts/train_baseline.py \
+     --project-root D:/cadreasoner_package/cadreasoner_package \
+     --out-dir results
+   ```
 
 ## 4. 实测结果
 
@@ -75,6 +93,8 @@
 - 阈值对照（单张样例）：`conf` 0.15/0.35/0.60 → 3/3/3 个；`nms_iou` 0.30/0.50/0.70 → 3/3/4 个。
 - 全测试集阈值扫描（36 张）：基线 `conf=0.25, iou=0.50` 得 84 个预测、P=0.5000、R=0.5316、F1=0.5153（与表 4 一致）；`conf` 0.10→0.80 时实例数 143→23、FP 97→4、FN 33→60，`conf=0.40` 达最优 F1=0.5821；`nms_iou` 0.10→0.90 时实例数 81→152、FP 39→110、TP/FN 不变。
 - 预测类别分布：安装错误 54、干焊 17、短路 13；平均置信度 0.5894（`pcb_damage` 类本轮无预测）。
+- 分类别统计（`results/class_error_stats.csv`，conf=0.25 / iou=0.50）：`dry_joint` GT 18 / TP 6 / FP 11 / FN 12；`incorrect_installation` GT 42 / TP 33 / FP 21 / FN 9；`pcb_damage` **GT 5** / 预测 0 / TP 0 / FP 0 / FN 5（测试集确有 5 个板面损伤标注实例，零检出为完全漏检而非类别缺失）；`short_circuit` GT 14 / TP 3 / FP 10 / FN 11。
+- 真实模型基线（`results/baseline_metrics.csv`、YOLOv8n-seg，COCO 主干迁移 + 同训练集 30 轮，3,258,844 参数 / 11.3 GFLOPs）：Box P/R=0.7088/0.3064、mAP@0.5=0.3355、mAP@0.5:0.95=0.2688；Mask P/R=0.7088/0.3064、mAP@0.5=0.3256、mAP@0.5:0.95=0.2327；默认阈值 79 个预测、TP=42、FP=37、FN=37、P/R/F1=0.5316。轻量基线与主模型在 Box mAP 上相当、默认阈值 F1 略高，且同样对 `pcb_damage` 的 5 个 GT 零检出，说明小样本下瓶颈在数据与弱特征目标而非模型容量。
 
 ## 5. 截图索引
 

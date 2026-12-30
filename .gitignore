@@ -14,6 +14,7 @@ __pycache__/
 *.mp4
 cadreasoner_env*/
 cadreasoner_package/
+results/runs/
 
 # OS / editor
 .DS_Store
