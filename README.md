@@ -37,6 +37,8 @@
 │   ├── class_error_stats.csv       # 主模型分类别 GT/TP/FP/FN 与 P/R/F1
 │   ├── baseline_metrics.csv        # YOLOv8n-seg 基线官方指标
 │   ├── baseline_class_stats.csv    # YOLOv8n-seg 基线分类别 GT/TP/FP/FN
+│   ├── baseline_train_results.csv  # YOLOv8n-seg 30 轮逐轮训练/验证 loss、mAP、lr 原始日志
+│   ├── baseline_train_args.yaml    # YOLOv8n-seg 训练超参快照（Ultralytics args.yaml 原样）
 │   ├── run_summary.json            # 运行摘要
 │   └── run_summary_notebook.json   # Notebook 输出摘要
 └── screenshots/                    # 14 张本机实机截图（环境界面 + 结果可视化）
@@ -73,12 +75,13 @@
      --pred-csv results/batch_predictions.csv \
      --out-csv results/class_error_stats.csv
    ```
-7. （可选）YOLOv8n-seg 真实模型基线训练与评测（生成 `results/baseline_metrics.csv` 与 `results/baseline_class_stats.csv`，约 8 分钟）：
+7. （可选）YOLOv8n-seg 真实模型基线训练与评测（生成 `results/baseline_metrics.csv`、`results/baseline_class_stats.csv` 以及 `results/runs/baseline_yolov8n_seg/` 下的逐轮日志与权重，约 8 分钟）：
    ```bash
    D:/cadreasoner_env_v2/python.exe scripts/train_baseline.py \
      --project-root D:/cadreasoner_package/cadreasoner_package \
      --out-dir results
    ```
+   训练过程复核：仓库中 `results/baseline_train_results.csv` 为 Ultralytics 实际生成的 30 行逐轮日志（累计 472.398 s，train/val 四项损失、Box/Mask P/R/mAP、三组学习率），`results/baseline_train_args.yaml` 为同次运行的超参快照（`epochs: 30`、`seed: 20260922`、`batch: 8`、`imgsz: 640`、`split: val` 选模）；30 轮末轮验证指标与 `baseline_metrics.csv` 所载 best checkpoint 一致。大体积权重 `*.pt` 按 `.gitignore` 不入库，可用上述命令复跑生成。
 
 ## 4. 实测结果
 
